@@ -1,4 +1,4 @@
-"""Try every mix of fixes, then rerun the interesting ones with fresh random luck."""
+"""Try every mix of the first four fixes, before mistakes had a cost."""
 
 import os
 import sys
@@ -25,7 +25,9 @@ def one_year(job):
     settings, seed = job
     fixes = {name: settings[name] for name in FIXES}
     model = ApprovalOffice(
-        OfficeScenario(rng=seed, send_chance=settings["per_day"] / 24, **fixes)
+        OfficeScenario(
+            rng=seed, send_chance=settings["per_day"] / 24, mistake_rate=0.0, **fixes
+        )
     )
     for _ in range(DAYS):
         model.step()

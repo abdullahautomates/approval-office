@@ -11,13 +11,17 @@ class Request:
 
     sent_on: int
     size: float  # 0 is the smallest possible request, 1 is the largest
-    is_large: bool
-    approved_on: int | None = None
-    approved_by: tuple = ()
+    is_large: bool = False
+    kind: str = ""  # what it's about, such as travel or software
+    is_mistake: bool = False  # should get a no; only a person looking can tell
+    is_fix: bool = False  # extra work caused by a mistake, not sent by an employee
+    decided_on: int | None = None
+    decided_by: tuple = ()
+    check_closed: bool = False  # an instant yes that was checked, or ran out of time
 
     def days_waited(self, today):
-        """Days from sending to final approval, or until today if still waiting."""
-        end = today if self.approved_on is None else self.approved_on
+        """Days from sending to the final answer, or until today if still waiting."""
+        end = today if self.decided_on is None else self.decided_on
         return end - self.sent_on
 
 
@@ -29,11 +33,14 @@ class Employee(Agent):
         if self.random.random() < settings.send_chance:
             size = self.random.random()
             is_large = size >= 1 - settings.large_share
-            self.model.receive(Request(self.model.day, size, is_large))
+            kind, is_mistake = self.model.draw_kind()
+            self.model.receive(
+                Request(self.model.day, size, is_large, kind, is_mistake)
+            )
 
 
 class Manager(Agent):
-    """Gives the first yes, oldest request first. Some days, is away."""
+    """Gives the first answer, oldest request first. Some days, is away."""
 
     is_in = True
 
@@ -42,19 +49,19 @@ class Manager(Agent):
 
     def review(self):
         if self.is_in:
-            self.model.first_review("manager", self.model.scenario.manager_limit)
+            self.model.work_day("manager", self.model.scenario.manager_limit)
 
 
 class Backup(Agent):
-    """Gives the first yes, but only on days when no manager is in."""
+    """Does the manager's work, but only on days when no manager is in."""
 
     def review(self):
         if not any(manager.is_in for manager in self.model.managers):
-            self.model.first_review("backup", self.model.scenario.backup_limit)
+            self.model.work_day("backup", self.model.scenario.backup_limit)
 
 
 class Director(Agent):
-    """Gives the second yes that large requests need."""
+    """Gives the second answer that large requests need."""
 
     def review(self):
         self.model.second_review(self.model.scenario.director_limit)

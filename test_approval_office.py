@@ -30,7 +30,7 @@ def test_pile_grows_by_two_a_day():
 def test_waits_match_the_place_in_line():
     """Request n is sent on day n // 12 + 1 and approved on day n // 10 + 1."""
     model = run(20, employees=12, send_chance=1.0, **PLAIN)
-    waits = [r.days_waited(model.day) for r in model.approved]
+    waits = [r.days_waited(model.day) for r in model.decided]
     assert waits == [n // 10 - n // 12 for n in range(200)]
 
 
@@ -48,15 +48,15 @@ def test_director_pile_grows_when_everything_is_large():
 
 def test_backup_only_works_when_no_manager_is_in():
     always_away = {"send_chance": 1.0, "large_share": 0.0, "away_chance": 1.0}
-    assert len(run(10, **always_away).approved) == 0
-    assert len(run(10, backup_limit=5, **always_away).approved) == 50
+    assert len(run(10, **always_away).decided) == 0
+    assert len(run(10, backup_limit=5, **always_away).decided) == 50
     never_away = run(10, send_chance=1.0, backup_limit=5, **PLAIN)
-    assert len(never_away.approved) == 100
+    assert len(never_away.decided) == 100
 
 
 def test_right_people_approve_each_request():
     model = run(500, backup_limit=5, auto_share=0.25)
-    routes = {(r.is_large, r.approved_by) for r in model.approved}
+    routes = {(r.is_large, r.decided_by) for r in model.decided}
     assert routes == {
         (False, ("auto",)),
         (False, ("manager",)),
@@ -64,7 +64,8 @@ def test_right_people_approve_each_request():
         (True, ("manager", "director")),
         (True, ("backup", "director")),
     }
-    assert all((r.approved_by == ("auto",)) == (r.size < 0.25) for r in model.approved)
+    sent = [r for r in model.decided if not r.is_fix]
+    assert all((r.decided_by == ("auto",)) == (r.size < 0.25) for r in sent)
 
 
 def test_large_requests_cannot_be_automatic():
