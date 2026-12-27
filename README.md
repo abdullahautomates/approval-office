@@ -65,6 +65,6 @@ Then open http://localhost:8765.
 
 An office with several departments, AI workers that have to earn trust the same way, and real approval data in place of my made-up numbers.
 
-## Credits
+## License and credits
 
-Simulated with Mesa and drawn with [Three.js](https://threejs.org).
+[MIT](LICENSE). Simulated with Mesa and drawn with [Three.js](https://threejs.org), which is included in `web/vendor` under [its own MIT license](web/vendor/THREE-LICENSE.txt).
