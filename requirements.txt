@@ -1,0 +1,4 @@
+mesa==4.0.0a2
+starlette
+uvicorn
+pytest
