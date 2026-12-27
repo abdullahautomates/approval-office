@@ -35,7 +35,7 @@ def one_year(job):
         )
     )
     for _ in range(DAYS):
-        model.step()
+        model.run_for(1)
     waits = np.array([r.days_waited(model.day) for r in model.everything])
     return {
         **dict(zip(KEYS, job, strict=False)),

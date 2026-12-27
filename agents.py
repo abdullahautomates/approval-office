@@ -17,6 +17,7 @@ class Request:
     is_fix: bool = False  # extra work caused by a mistake, not sent by an employee
     decided_on: int | None = None
     decided_by: tuple = ()
+    sender: int = -1  # which employee sent it, only used to draw it
     check_closed: bool = False  # an instant yes that was checked, or ran out of time
 
     def days_waited(self, today):
@@ -35,7 +36,14 @@ class Employee(Agent):
             is_large = size >= 1 - settings.large_share
             kind, is_mistake = self.model.draw_kind()
             self.model.receive(
-                Request(self.model.day, size, is_large, kind, is_mistake)
+                Request(
+                    self.model.day,
+                    size,
+                    is_large,
+                    kind,
+                    is_mistake,
+                    sender=self.unique_id,
+                )
             )
 
 

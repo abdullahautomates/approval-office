@@ -14,7 +14,7 @@ ALL_BAD = {"send_chance": 1.0, "large_share": 0.0, "away_chance": 0.0} | {
 def run(days, rng=1, **settings):
     model = ApprovalOffice(OfficeScenario(rng=rng, **settings))
     for _ in range(days):
-        model.step()
+        model.run_for(1)
     return model
 
 
@@ -34,7 +34,7 @@ def test_missed_mistakes_become_fixes_on_time():
     """Nobody checks, so each mistake causes two fixes once 10 days have passed."""
     model = run(10, auto_share=1.0, **ALL_BAD)
     assert model.missed == 0
-    model.step()
+    model.run_for(1)
     day_one = [r for r in model.everything if r.sent_on == 1]
     assert model.never_checked == len(day_one)
     assert model.missed == sum(r.is_mistake for r in day_one) > 0

@@ -30,7 +30,7 @@ def one_year(job):
         )
     )
     for _ in range(DAYS):
-        model.step()
+        model.run_for(1)
     # Requests still waiting count too, with their wait so far. Leaving them out
     # would make an overloaded office look better than it is.
     waits = np.array([r.days_waited(model.day) for r in model.everything])

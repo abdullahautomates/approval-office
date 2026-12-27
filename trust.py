@@ -29,6 +29,18 @@ class TrackRecord:
         """
         return (self.mistakes[kind] + 1) / (self.looks[kind] + 20)
 
+    def level(self, kind):
+        """How full the trust meter is, from 0 to 1.
+
+        It starts empty and fills as people look. It only passes the line at
+        1 - risk_limit when the kind is trusted.
+        """
+        share_fine = 1 - self.risk(kind)
+        if self.looks[kind] >= self.looks_needed:
+            return share_fine
+        filled = share_fine * self.looks[kind] / self.looks_needed
+        return min(filled, 1 - self.risk_limit)
+
     def is_trusted(self, kind):
         return (
             self.looks[kind] >= self.looks_needed and self.risk(kind) < self.risk_limit

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Approval Office</title>
+<meta name="description" content="A small 3D office that shows why approvals pile up, and what fixes it.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f7a55'/%3E%3Cpath d='M9 17l5 5 10-12' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports": {"three": "./vendor/three.module.min.js"}}</script>
+<link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="modulepreload" href="vendor/three.core.min.js">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Approval Office</h1>
+    <p>24 people need a yes. Watch where their requests get stuck.</p>
+  </div>
+  <button id="open-rules" class="quiet" aria-expanded="false" aria-controls="rules">Change the rules</button>
+</header>
+
+<nav id="stories" aria-label="Situations to watch"></nav>
+
+<main>
+  <div id="story"><p id="story-text"></p><p id="long-run"></p></div>
+  <section id="stage" aria-label="The office in 3D">
+    <div id="office" role="img" aria-label="Employees send papers to a manager's pile. Large requests go on to the director."></div>
+    <p id="notice" role="status">Setting up the office…</p>
+    <div id="player">
+      <button id="play" aria-label="Play">▶</button>
+      <label class="day" for="scrub">Day <output id="day">0</output></label>
+      <input id="scrub" type="range" min="0" max="250" value="0" step="1" aria-label="Day of the year">
+      <div id="speeds" role="group" aria-label="Speed"></div>
+    </div>
+  </section>
+
+  <section id="numbers" aria-label="Results so far">
+    <div><span>Average wait</span><strong id="n-wait">0.0</strong><small>days</small></div>
+    <div><span>Waiting now</span><strong id="n-waiting">0</strong><small>requests</small></div>
+    <div><span>Mistakes caught</span><strong id="n-caught">0</strong><small>in time</small></div>
+    <div id="missed-box"><span>Mistakes missed</span><strong id="n-missed">0</strong><small>nobody looked</small></div>
+  </section>
+
+  <div class="pair">
+    <section class="card" aria-labelledby="chart-title">
+      <h2 id="chart-title">Requests waiting</h2>
+      <div id="chart"></div>
+      <details><summary>Show as a table</summary><div id="table"></div></details>
+    </section>
+    <section class="card" aria-labelledby="trust-title">
+      <h2 id="trust-title">Trust meters</h2>
+      <p id="trust-note"></p>
+      <ul id="trust"></ul>
+    </section>
+  </div>
+  <footer>Every movement is a real request from a year simulated in Python with <a href="https://github.com/mesa/mesa">Mesa</a>. The office and its numbers are made up.</footer>
+</main>
+
+<aside id="rules" aria-label="Change the rules" inert>
+  <div class="rules-head"><h2>Change the rules</h2><button id="close-rules" class="quiet" aria-label="Close">✕</button></div>
+  <form id="controls"></form>
+  <button id="new-year" type="button">Try a different year</button>
+  <p class="hint">Same rules, different luck.</p>
+</aside>
+</body>
+</html>

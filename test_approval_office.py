@@ -13,7 +13,7 @@ PLAIN = {"large_share": 0.0, "away_chance": 0.0}  # the first version's rules
 def run(days, rng=1, **settings):
     model = ApprovalOffice(OfficeScenario(rng=rng, **settings))
     for _ in range(days):
-        model.step()
+        model.run_for(1)
     return model
 
 
