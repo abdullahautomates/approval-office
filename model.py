@@ -58,7 +58,8 @@ class ApprovalOffice(Model):
     def __init__(self, scenario=OfficeScenario):
         super().__init__(scenario=scenario)
         settings = self.scenario
-        if settings.auto_share + settings.large_share > 1:
+        # A slider can return 0.80000001, so allow a hair more than 1
+        if settings.auto_share + settings.large_share > 1 + 1e-6:
             raise ValueError("Large requests can't get an instant yes.")
         if settings.mistake_rate * max(KINDS.values()) > 1:
             raise ValueError("mistake_rate is too high for the riskiest kind.")
@@ -84,6 +85,7 @@ class ApprovalOffice(Model):
             model_reporters={
                 "Manager pile": lambda m: len(m.manager_pile),
                 "Director pile": lambda m: len(m.director_pile),
+                "Caught mistakes": "caught",
                 "Missed mistakes": "missed",
             }
         )
@@ -192,6 +194,12 @@ class ApprovalOffice(Model):
     @property
     def day(self):
         return int(self.time)
+
+    @property
+    def average_wait(self):
+        """Average days waited. Requests still waiting count with their wait so far."""
+        waits = [r.days_waited(self.day) for r in self.everything]
+        return sum(waits) / len(waits) if waits else 0.0
 
     @property
     def everything(self):
